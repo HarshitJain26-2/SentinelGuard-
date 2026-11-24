@@ -1,109 +1,412 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SentinelGuard — Security Dashboard</title>
-  <meta name="description" content="SentinelGuard Security Dashboard — Real-time adaptive security monitoring">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelGuard — AI Security Platform</title>
+  <meta name="description" content="SentinelGuard Aurora Light AI Security Platform — Real-Time Adaptive Threat Intelligence" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- Header -->
-  <header class="header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">S</div>
-        <div>
-          <div class="brand-name">SentinelGuard</div>
-          <div class="brand-sub">Security Dashboard</div>
+<body class="app-body">
+
+  <!-- Application Layout Shell -->
+  <div class="app-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Brand Section -->
+      <div class="sidebar-brand">
+        <div class="brand-logo-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">SentinelGuard</span>
+          <span class="brand-sub">AI SECURITY PLATFORM</span>
         </div>
       </div>
-      <div class="header-actions">
-        <span class="status-dot" id="statusDot"></span>
-        <span class="status-text" id="statusText">Connecting...</span>
-        <button class="refresh-btn" id="refreshBtn" title="Refresh data">↻ Refresh</button>
+
+      <!-- Navigation Groups -->
+      <nav class="sidebar-nav" aria-label="Main navigation">
+
+        <!-- OVERVIEW Group -->
+        <div class="nav-section-label">Overview</div>
+        <a href="#" class="nav-item active" data-section="overview">
+          <span class="nav-icon"><i data-lucide="shield-check" width="18" height="18"></i></span>
+          <span class="nav-text">Security Overview</span>
+        </a>
+
+        <!-- MONITORING Group -->
+        <div class="nav-section-label">Monitoring</div>
+        <a href="#eventsPanel" class="nav-item" data-section="events">
+          <span class="nav-icon"><i data-lucide="activity" width="18" height="18"></i></span>
+          <span class="nav-text">Security Events</span>
+        </a>
+        <a href="#eventsPanel" class="nav-item" data-section="login">
+          <span class="nav-icon"><i data-lucide="log-in" width="18" height="18"></i></span>
+          <span class="nav-text">Login Activity</span>
+        </a>
+
+        <!-- INTELLIGENCE Group -->
+        <div class="nav-section-label">Intelligence</div>
+        <a href="#analyticsRow" class="nav-item" data-section="analytics">
+          <span class="nav-icon"><i data-lucide="bar-chart-2" width="18" height="18"></i></span>
+          <span class="nav-text">Risk Analytics</span>
+        </a>
+
+        <!-- LINKS Group -->
+        <div class="nav-section-label">Links</div>
+        <a href="/login.html" class="nav-item">
+          <span class="nav-icon"><i data-lucide="key" width="18" height="18"></i></span>
+          <span class="nav-text">Demo Login</span>
+        </a>
+        <a href="/" class="nav-item">
+          <span class="nav-icon"><i data-lucide="layout" width="18" height="18"></i></span>
+          <span class="nav-text">Test Page</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar Bottom Status Area -->
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-row">
+          <span class="sidebar-status-dot" id="sidebarStatusDot"></span>
+          <span id="sidebarStatusText">System Online</span>
+        </div>
+        <div class="sidebar-version">v1.0.0 · AI Security Platform</div>
       </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT VIEW -->
+    <main class="app-main">
+
+      <!-- TOP HEADER BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <span>SentinelGuard</span>
+            <span class="breadcrumb-sep">&gt;</span>
+            <span class="breadcrumb-current">Security Overview</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <div class="live-pill" id="liveIndicator">
+            <span class="live-dot" id="statusDot"></span>
+            <span id="statusText">LIVE</span>
+          </div>
+          <span class="last-sync" id="lastUpdated">—</span>
+          <button class="refresh-btn" id="refreshBtn" aria-label="Refresh security data" title="Refresh data">
+            <i data-lucide="refresh-cw" width="15" height="15"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <div class="content-area">
+
+        <!-- Connection Error Banner -->
+        <div class="conn-banner" id="connBanner" role="alert">
+          <i data-lucide="alert-triangle" width="16" height="16"></i>
+          <span>Backend temporarily unreachable at http://127.0.0.1:8000. Reconnecting automatically…</span>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+          <div class="page-header-accent"></div>
+          <div>
+            <h1 class="page-heading">Security Overview</h1>
+            <p class="page-subheading">Monitor behavioral risk, authentication decisions, and suspicious activity in real time.</p>
+          </div>
+        </div>
+
+        <!-- 4 RESPONSIVE KPI CARDS (Aurora Soft Pastels) -->
+        <section class="stats-grid" aria-label="Security KPI metrics">
+
+          <!-- Card 1: Total Events -->
+          <div class="kpi-card card-events" id="statEvents">
+            <div class="kpi-card-top">
+              <span class="kpi-card-label">TOTAL EVENTS</span>
+              <div class="kpi-icon-badge">
+                <i data-lucide="layers" width="18" height="18"></i>
+              </div>
+            </div>
+            <div class="kpi-card-value" id="totalEvents">—</div>
+            <div class="kpi-card-desc">Behavioral telemetry signals</div>
+            <!-- Sparkline SVG decoration -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 40" fill="none">
+              <path d="M0 30 Q25 10 50 25 T100 12" stroke="#8054E9" stroke-width="2.5" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- Card 2: Security Decisions -->
+          <div class="kpi-card card-decisions" id="statDecisions">
+            <div class="kpi-card-top">
+              <span class="kpi-card-label">SECURITY DECISIONS</span>
+              <div class="kpi-icon-badge">
+                <i data-lucide="shield" width="18" height="18"></i>
+              </div>
+            </div>
+            <div class="kpi-card-value" id="totalDecisions">—</div>
+            <div class="kpi-card-desc">Total evaluated sessions</div>
+            <!-- Sparkline SVG decoration -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 40" fill="none">
+              <path d="M0 25 Q30 5 60 20 T100 8" stroke="#16B979" stroke-width="2.5" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- Card 3: OTP Challenges -->
+          <div class="kpi-card card-otp" id="statOtp">
+            <div class="kpi-card-top">
+              <span class="kpi-card-label">OTP CHALLENGES</span>
+              <div class="kpi-icon-badge">
+                <i data-lucide="key" width="18" height="18"></i>
+              </div>
+            </div>
+            <div class="kpi-card-value" id="totalOtp">—</div>
+            <div class="kpi-card-desc">Step-up verifications</div>
+            <!-- Sparkline SVG decoration -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 40" fill="none">
+              <path d="M0 28 Q35 15 70 25 T100 14" stroke="#FF9D43" stroke-width="2.5" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- Card 4: Blocked Attempts -->
+          <div class="kpi-card card-blocked" id="statBlocked">
+            <div class="kpi-card-top">
+              <span class="kpi-card-label">BLOCKED ATTEMPTS</span>
+              <div class="kpi-icon-badge">
+                <i data-lucide="shield-alert" width="18" height="18"></i>
+              </div>
+            </div>
+            <div class="kpi-card-value" id="totalBlocked">—</div>
+            <div class="kpi-card-desc">High-risk sessions stopped</div>
+            <!-- Sparkline SVG decoration -->
+            <svg class="kpi-sparkline" viewBox="0 0 100 40" fill="none">
+              <path d="M0 32 Q40 20 65 30 T100 10" stroke="#FF5575" stroke-width="2.5" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- Hidden Allowed counter to maintain app.js element compatibility -->
+          <span id="totalAllowed" style="display:none;">0</span>
+
+        </section>
+
+        <!-- ANALYTICS ROW: Decision Distribution Donut + Risk Score Area Chart -->
+        <div class="analytics-row" id="analyticsRow">
+
+          <!-- Section 9: Decision Distribution Donut Chart Card -->
+          <section class="chart-card" id="donutCard" aria-label="Decision Distribution">
+            <div class="chart-header">
+              <div class="chart-title-wrap">
+                <div class="chart-title-icon">
+                  <i data-lucide="pie-chart" width="18" height="18"></i>
+                </div>
+                <div>
+                  <h2 class="chart-title">Decision Distribution</h2>
+                  <p class="chart-subtitle">Real-time outcome proportion</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Donut Graphic & Legend -->
+            <div class="donut-container">
+              <div class="donut-svg-wrap">
+                <svg id="donutSvg" width="170" height="170" viewBox="0 0 200 200">
+                  <!-- Background Track -->
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#F2F3FB" stroke-width="24"/>
+                  <!-- Segment Circles: ALLOW, OTP, BLOCK -->
+                  <circle id="donutSegAllow" cx="100" cy="100" r="72" fill="none" stroke="#35CD91" stroke-width="24"
+                          stroke-dasharray="0 452.39" stroke-dashoffset="0" transform="rotate(-90 100 100)"
+                          style="transition: stroke-dasharray 0.6s ease;"/>
+                  <circle id="donutSegOtp" cx="100" cy="100" r="72" fill="none" stroke="#FFA32B" stroke-width="24"
+                          stroke-dasharray="0 452.39" stroke-dashoffset="0" transform="rotate(-90 100 100)"
+                          style="transition: stroke-dasharray 0.6s ease;"/>
+                  <circle id="donutSegBlock" cx="100" cy="100" r="72" fill="none" stroke="#FF4D68" stroke-width="24"
+                          stroke-dasharray="0 452.39" stroke-dashoffset="0" transform="rotate(-90 100 100)"
+                          style="transition: stroke-dasharray 0.6s ease;"/>
+                </svg>
+                <div class="donut-center-text">
+                  <div class="donut-center-val" id="donutTotalDecisions">0</div>
+                  <div class="donut-center-label">Decisions</div>
+                </div>
+              </div>
+
+              <!-- Legends -->
+              <div class="donut-legends">
+                <div class="legend-card allow">
+                  <div class="legend-card-left">
+                    <span class="legend-color-dot"></span>
+                    <span class="legend-name">ALLOW</span>
+                  </div>
+                  <div class="legend-card-right">
+                    <span class="legend-count" id="donutAllowCount">0</span>
+                    <span class="legend-pct" id="donutAllowPct">0%</span>
+                  </div>
+                </div>
+
+                <div class="legend-card otp">
+                  <div class="legend-card-left">
+                    <span class="legend-color-dot"></span>
+                    <span class="legend-name">OTP Challenge</span>
+                  </div>
+                  <div class="legend-card-right">
+                    <span class="legend-count" id="donutOtpCount">0</span>
+                    <span class="legend-pct" id="donutOtpPct">0%</span>
+                  </div>
+                </div>
+
+                <div class="legend-card block">
+                  <div class="legend-card-left">
+                    <span class="legend-color-dot"></span>
+                    <span class="legend-name">BLOCK Access</span>
+                  </div>
+                  <div class="legend-card-right">
+                    <span class="legend-count" id="donutBlockCount">0</span>
+                    <span class="legend-pct" id="donutBlockPct">0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hidden bar elements for DOM backwards compatibility -->
+            <div id="riskBarContainer" style="display:none;">
+              <div id="barAllowed"></div>
+              <div id="barOtp"></div>
+              <div id="barBlocked"></div>
+            </div>
+          </section>
+
+          <!-- Section 10: Risk Score Analytics Area Chart Card -->
+          <section class="chart-card" id="areaChartCard" aria-label="Risk Score Analytics">
+            <div class="chart-header">
+              <div class="chart-title-wrap">
+                <div class="chart-title-icon" style="background:var(--bg-cyan); color:var(--blue);">
+                  <i data-lucide="trending-up" width="18" height="18"></i>
+                </div>
+                <div>
+                  <h2 class="chart-title">Risk Score Analytics</h2>
+                  <p class="chart-subtitle">Density distribution of evaluated session scores</p>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <span class="chart-tier-pill low">&lt; 0.30 ALLOW</span>
+                <span class="chart-tier-pill med">0.30–0.70 OTP</span>
+                <span class="chart-tier-pill high">&ge; 0.70 BLOCK</span>
+              </div>
+            </div>
+
+            <!-- SVG Smooth Area Curve -->
+            <div class="area-chart-wrap">
+              <svg class="area-svg" id="riskAreaSvg" viewBox="0 0 500 140" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8054E9" stop-opacity="0.30"/>
+                    <stop offset="50%" stop-color="#52C9E8" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#39D6A0" stop-opacity="0.02"/>
+                  </linearGradient>
+                </defs>
+                <!-- Grid Lines -->
+                <line x1="0" y1="35" x2="500" y2="35" stroke="rgba(117,111,160,0.08)" stroke-dasharray="3 3"/>
+                <line x1="0" y1="70" x2="500" y2="70" stroke="rgba(117,111,160,0.08)" stroke-dasharray="3 3"/>
+                <line x1="0" y1="105" x2="500" y2="105" stroke="rgba(117,111,160,0.08)" stroke-dasharray="3 3"/>
+                <!-- Policy threshold zone vertical markers -->
+                <line x1="150" y1="0" x2="150" y2="140" stroke="rgba(22,185,121,0.25)" stroke-dasharray="4 2"/>
+                <line x1="350" y1="0" x2="350" y2="140" stroke="rgba(255,85,117,0.25)" stroke-dasharray="4 2"/>
+                <!-- Filled Area & Line Path (updated dynamically by app.js) -->
+                <path id="riskAreaFill" d="M0,140 Q150,140 250,140 T500,140 L500,140 L0,140 Z" fill="url(#areaGradient)"/>
+                <path id="riskAreaLine" d="M0,140 Q150,140 250,140 T500,140" fill="none" stroke="#8054E9" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+
+              <!-- X-Axis Labels -->
+              <div class="chart-axis-labels">
+                <span>0.00 (Human)</span>
+                <span>0.30 Policy Threshold</span>
+                <span>0.70 High-Risk Threshold</span>
+                <span>1.00 (Bot)</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Section 11: RECENT SECURITY EVENTS TABLE -->
+        <section class="events-panel" id="eventsPanel" aria-label="Recent Security Events">
+          <div class="events-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="chart-title-icon" style="background:var(--bg-lavender); color:var(--purple); width:32px; height:32px;">
+                <i data-lucide="shield" width="16" height="16"></i>
+              </div>
+              <div>
+                <h2 class="chart-title">Recent Security Events</h2>
+                <p class="chart-subtitle">Real-time adaptive authentication audit stream</p>
+              </div>
+            </div>
+
+            <!-- Functional Filter Pill Bar -->
+            <div class="filter-bar" role="tablist">
+              <button class="filter-btn active" id="filterAll" role="tab" aria-selected="true">All</button>
+              <button class="filter-btn" id="filterAllow" role="tab" aria-selected="false">Allow</button>
+              <button class="filter-btn" id="filterOtp" role="tab" aria-selected="false">OTP</button>
+              <button class="filter-btn" id="filterBlock" role="tab" aria-selected="false">Block</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="events-table" role="table" aria-label="Security audit log entries">
+              <thead>
+                <tr>
+                  <th scope="col">Decision</th>
+                  <th scope="col">Risk Score</th>
+                  <th scope="col">Session</th>
+                  <th scope="col">Username</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody">
+                <!-- Skeleton rows or real logs injected by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div><!-- end content-area -->
+    </main><!-- end app-main -->
+
+  </div><!-- end app-layout -->
+
+  <!-- EVENT DETAIL DRAWER (Aurora Light Slide-In) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="detail-drawer" id="detailDrawer" role="complementary" aria-label="Event detail drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Security Event Detail</h3>
+      <button class="drawer-close" id="drawerClose" aria-label="Close detail panel">
+        <i data-lucide="x" width="18" height="18"></i>
+      </button>
     </div>
-  </header>
+    <div class="drawer-body" id="drawerBody">
+      <!-- Detailed attributes injected by app.js -->
+    </div>
+  </aside>
 
-  <!-- Main Content -->
-  <main class="main">
-    <!-- Stats Cards -->
-    <section class="stats-grid" id="statsGrid">
-      <div class="stat-card" id="statEvents">
-        <div class="stat-value" id="totalEvents">—</div>
-        <div class="stat-label">Total Events</div>
-        <div class="stat-icon">📡</div>
-      </div>
-      <div class="stat-card" id="statDecisions">
-        <div class="stat-value" id="totalDecisions">—</div>
-        <div class="stat-label">Security Decisions</div>
-        <div class="stat-icon">⚡</div>
-      </div>
-      <div class="stat-card stat-allowed" id="statAllowed">
-        <div class="stat-value" id="totalAllowed">—</div>
-        <div class="stat-label">Allowed</div>
-        <div class="stat-icon">✅</div>
-      </div>
-      <div class="stat-card stat-otp" id="statOtp">
-        <div class="stat-value" id="totalOtp">—</div>
-        <div class="stat-label">OTP Challenges</div>
-        <div class="stat-icon">🔐</div>
-      </div>
-      <div class="stat-card stat-blocked" id="statBlocked">
-        <div class="stat-value" id="totalBlocked">—</div>
-        <div class="stat-label">Blocked</div>
-        <div class="stat-icon">🚫</div>
-      </div>
-    </section>
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
-    <!-- Risk Distribution -->
-    <section class="panel" id="riskPanel">
-      <h2 class="panel-title">Decision Distribution</h2>
-      <div class="risk-bar-container" id="riskBarContainer">
-        <div class="risk-bar">
-          <div class="risk-segment risk-allowed" id="barAllowed" style="width: 0%"></div>
-          <div class="risk-segment risk-otp" id="barOtp" style="width: 0%"></div>
-          <div class="risk-segment risk-blocked" id="barBlocked" style="width: 0%"></div>
-        </div>
-        <div class="risk-legend">
-          <span class="legend-item"><span class="legend-dot allowed"></span> ALLOW</span>
-          <span class="legend-item"><span class="legend-dot otp"></span> OTP</span>
-          <span class="legend-item"><span class="legend-dot blocked"></span> BLOCK</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Recent Security Logs -->
-    <section class="panel" id="logsPanel">
-      <h2 class="panel-title">Recent Security Logs</h2>
-      <div class="table-wrap">
-        <table class="logs-table" id="logsTable">
-          <thead>
-            <tr>
-              <th>Action</th>
-              <th>Risk Score</th>
-              <th>Session</th>
-              <th>Username</th>
-              <th>Reason</th>
-              <th>Timestamp</th>
-            </tr>
-          </thead>
-          <tbody id="logsBody">
-            <tr><td colspan="6" class="empty-state">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <span>SentinelGuard — Local Demo Dashboard</span>
-    <span><a href="/login.html">Demo Login</a> · <a href="/">Test Page</a></span>
-  </footer>
-
+  <!-- Lucide Icons & Dashboard Application Scripts -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="app.js"></script>
+  <script>
+    // Initialize Lucide icons on load
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  </script>
+
 </body>
 </html>
