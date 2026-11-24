@@ -1,310 +1,632 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SentinelGuard — Demo Login</title>
-  <meta name="description" content="SentinelGuard AI-Driven Bot Defense — Demo Login Page">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelGuard — Secure Authentication</title>
+  <meta name="description" content="SentinelGuard Aurora Light AI Security — Behavioral Authentication Portal" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0a0e17;
-      --card-bg: #111827;
-      --card-border: #1e293b;
-      --input-bg: #0f172a;
-      --input-border: #334155;
-      --input-focus: #3b82f6;
-      --text: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-heading: #f8fafc;
-      --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.15);
-      --success: #10b981;
-      --success-bg: rgba(16, 185, 129, 0.08);
-      --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.08);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.08);
-      --radius: 12px;
+      /* Aurora Light Design System Tokens */
+      --bg-main:         #F8F9FD;
+      --bg-surface:      #FFFFFF;
+      --bg-surface-alt:  #F2F3FB;
+      --bg-lavender:     #F2ECFF;
+      --bg-mint:         #E9FBF5;
+      --bg-peach:        #FFF3E8;
+      --bg-pink:         #FFF0F4;
+      --bg-cyan:         #EAF8FF;
+
+      --text-primary:    #171A2B;
+      --text-secondary:  #4B5877;
+      --text-muted:      #7F8BA5;
+      --text-subtle:     #A0A9BB;
+
+      --purple:          #8054E9;
+      --purple-light:    #9A6AFF;
+      --blue:            #5795F7;
+      --cyan:            #52C9E8;
+      --green:           #16B979;
+      --orange:          #FF9D43;
+      --red:             #FF5575;
+
+      --border:          rgba(117, 111, 160, 0.12);
+      --border-light:    rgba(117, 111, 160, 0.08);
+      --border-hover:    rgba(128, 84, 233, 0.25);
+      --border-accent:   rgba(128, 84, 233, 0.35);
+
+      --shadow-card:     0 4px 14px rgba(42, 51, 90, 0.05), 0 12px 32px rgba(42, 51, 90, 0.04);
+      --shadow-hover:    0 8px 24px rgba(128, 84, 233, 0.12);
+
+      --radius:          12px;
+      --radius-sm:       8px;
+      --radius-pill:     999px;
+
+      --transition:      180ms ease;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
       min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ── Split Screen Container ───────────────────────────────── */
+    .auth-container {
+      display: flex;
+      width: 100vw;
+      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Left Side: Brand & Product Story (50% Split) ─────────── */
+    .brand-panel {
+      flex: 1 1 50%;
+      width: 50%;
+      max-width: 50%;
+      min-width: 0;
+      height: 100%;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(128, 84, 233, 0.18), transparent 50%),
+        radial-gradient(ellipse at 85% 85%, rgba(82, 201, 232, 0.16), transparent 50%),
+        linear-gradient(155deg, #F3EEFC 0%, #E9F1FE 45%, #F6F1FF 100%);
+      padding: clamp(24px, 4vh, 48px) clamp(28px, 4.5vw, 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1.5px solid rgba(128, 84, 233, 0.20);
+      box-shadow: 4px 0 24px rgba(42, 51, 90, 0.04);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .brand-logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8054E9 0%, #6366F1 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background-image:
-        radial-gradient(ellipse at 20% 50%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 50%);
+      box-shadow: 0 4px 14px rgba(128, 84, 233, 0.28);
     }
 
-    .login-card {
-      max-width: 440px;
-      width: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 40px 36px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .brand-icon {
-      width: 36px; height: 36px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; color: white; font-weight: 700;
-    }
-
-    .brand-name {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-heading);
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
       letter-spacing: -0.02em;
     }
 
-    .subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 28px;
-    }
-
-    .demo-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 600;
+    .brand-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--purple);
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      color: var(--warning);
-      margin-bottom: 20px;
     }
 
+    .brand-center {
+      margin: auto 0;
+      max-width: 500px;
+      z-index: 2;
+      padding: clamp(10px, 2vh, 20px) 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-lavender);
+      border: 1px solid rgba(128, 84, 233, 0.25);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: clamp(10px, 1.8vh, 18px);
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--purple);
+      box-shadow: 0 0 0 2px rgba(128, 84, 233, 0.3);
+    }
+
+    .brand-heading {
+      font-size: clamp(24px, 3.4vh, 34px);
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      margin-bottom: clamp(10px, 1.8vh, 16px);
+    }
+
+    .brand-heading-gradient {
+      background: linear-gradient(135deg, #8054E9 20%, #52C9E8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-desc {
+      font-size: clamp(13px, 1.6vh, 14.5px);
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: clamp(14px, 2.2vh, 24px);
+    }
+
+    /* Feature Chips */
+    .feature-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: clamp(14px, 2.5vh, 26px);
+    }
+
+    .feature-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(42, 51, 90, 0.03);
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .chip-dot.purple { background: var(--purple); }
+    .chip-dot.mint   { background: var(--green); }
+    .chip-dot.orange { background: var(--orange); }
+
+    /* Visual Process Flow Diagram */
+    .process-diagram {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 12px rgba(42, 51, 90, 0.03);
+    }
+
+    .process-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .node-icon-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .node-icon-circle.telemetry {
+      background: var(--bg-lavender);
+      color: var(--purple);
+    }
+
+    .node-icon-circle.inference {
+      background: var(--bg-cyan);
+      color: var(--blue);
+    }
+
+    .node-icon-circle.policy {
+      background: var(--bg-mint);
+      color: var(--green);
+    }
+
+    .node-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .process-arrow {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .brand-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      z-index: 2;
+    }
+
+    /* ── Right Side: Authentication Form (50% Split) ────────── */
+    .form-panel {
+      flex: 1 1 50%;
+      width: 50%;
+      max-width: 50%;
+      min-width: 0;
+      height: 100%;
+      background: #FFFFFF;
+      padding: clamp(20px, 4vh, 44px) clamp(24px, 4vw, 56px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .form-box {
+      width: 100%;
+      max-width: 410px;
+      background: #FFFFFF;
+      border: 1px solid rgba(117, 111, 160, 0.14);
+      border-radius: 16px;
+      padding: clamp(20px, 3.5vh, 32px) clamp(20px, 3vw, 32px);
+      box-shadow: 0 4px 20px rgba(42, 51, 90, 0.04), 0 12px 36px rgba(42, 51, 90, 0.03);
+      animation: fadeIn 0.3s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-header {
+      margin-bottom: clamp(12px, 2vh, 18px);
+    }
+
+    .demo-env-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--bg-peach);
+      border: 1px solid rgba(255, 157, 67, 0.3);
+      color: var(--orange);
+      margin-bottom: 8px;
+    }
+
+    .form-title {
+      font-size: clamp(20px, 2.6vh, 24px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .form-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Form Inputs */
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 13px;
     }
 
     .form-label {
       display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
     }
 
     .form-input {
       width: 100%;
-      padding: 11px 14px;
-      font-size: 14px;
+      padding: 10px 13px;
+      font-size: 13.5px;
       font-family: inherit;
-      color: var(--text);
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 8px;
+      color: var(--text-primary);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: all var(--transition);
     }
 
     .form-input:focus {
-      border-color: var(--input-focus);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: #FFFFFF;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(128, 84, 233, 0.15);
     }
 
-    .form-input::placeholder { color: #475569; }
+    .form-input::placeholder {
+      color: var(--text-subtle);
+    }
 
-    .btn {
+    /* Sign In Button */
+    .btn-sign-in {
       width: 100%;
-      padding: 12px;
-      font-size: 14px;
+      padding: 11px;
+      font-size: 13.5px;
       font-weight: 600;
       font-family: inherit;
-      color: #fff;
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #8054E9 0%, #6366F1 100%);
       border: none;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(128, 84, 233, 0.3);
+      transition: all var(--transition);
       margin-top: 6px;
     }
 
-    .btn:hover { opacity: 0.92; }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-otp {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      margin-top: 12px;
+    .btn-sign-in:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(128, 84, 233, 0.4);
     }
 
-    /* Session Info */
-    .session-info {
-      margin-top: 16px;
-      padding: 10px 14px;
-      background: rgba(59, 130, 246, 0.05);
-      border: 1px solid rgba(59, 130, 246, 0.15);
-      border-radius: 8px;
+    .btn-sign-in:active {
+      transform: translateY(0);
+    }
+
+    .btn-sign-in:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Behavioral Session Diagnostic Area */
+    .session-panel {
+      margin-top: 14px;
+      padding: 11px 14px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       font-size: 11px;
-      color: var(--text-muted);
-      word-break: break-all;
     }
 
-    .session-info .label {
-      font-weight: 600;
-      color: var(--accent);
+    .session-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .session-panel-title {
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .ext-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .ext-badge.active {
+      background: var(--bg-mint);
+      color: var(--green);
+      border: 1px solid rgba(22, 185, 121, 0.25);
+    }
+
+    .ext-badge.unavailable {
+      background: var(--bg-peach);
+      color: var(--orange);
+      border: 1px solid rgba(255, 157, 67, 0.25);
+    }
+
+    .badge-dot-small {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .session-id-row {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      word-break: break-all;
     }
 
     .session-warning {
       margin-top: 8px;
       font-size: 11px;
-      color: var(--warning);
+      color: var(--orange);
+      line-height: 1.4;
     }
 
-    /* Result Area */
+    /* ── Result Feedback Area ──────────────────────────────────── */
     .result-area {
       margin-top: 20px;
       display: none;
     }
 
-    .result-area.visible { display: block; }
+    .result-area.visible {
+      display: block;
+    }
 
     .result-box {
       padding: 16px;
-      border-radius: 8px;
-      font-size: 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
       font-weight: 500;
       text-align: center;
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.25s ease;
+      line-height: 1.5;
     }
 
     .result-box.analyzing {
-      background: var(--accent-glow);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      color: var(--accent);
+      background: var(--bg-lavender);
+      border: 1px solid rgba(128, 84, 233, 0.25);
+      color: var(--purple);
     }
 
     .result-box.allowed {
-      background: var(--success-bg);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--success);
+      background: var(--bg-mint);
+      border: 1px solid rgba(22, 185, 121, 0.3);
+      color: var(--green);
     }
 
     .result-box.otp-required {
-      background: var(--warning-bg);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: var(--warning);
+      background: var(--bg-peach);
+      border: 1px solid rgba(255, 157, 67, 0.3);
+      color: var(--orange);
     }
 
     .result-box.blocked {
-      background: var(--danger-bg);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: var(--danger);
+      background: var(--bg-pink);
+      border: 1px solid rgba(255, 85, 117, 0.3);
+      color: var(--red);
     }
 
     .result-box.verified {
-      background: var(--success-bg);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--success);
+      background: var(--bg-mint);
+      border: 1px solid rgba(22, 185, 121, 0.3);
+      color: var(--green);
     }
 
     .result-box.error {
-      background: var(--danger-bg);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: var(--danger);
+      background: var(--bg-pink);
+      border: 1px solid rgba(255, 85, 117, 0.3);
+      color: var(--red);
     }
 
     .result-detail {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       margin-top: 6px;
       font-weight: 400;
     }
 
-    /* OTP Section */
+    /* ── OTP Verification Section ──────────────────────────────── */
     .otp-section {
       display: none;
       margin-top: 20px;
-      padding: 20px;
-      background: rgba(245, 158, 11, 0.04);
-      border: 1px solid rgba(245, 158, 11, 0.15);
-      border-radius: 8px;
-      animation: fadeIn 0.3s ease;
+      padding: 22px;
+      background: var(--bg-peach);
+      border: 1px solid rgba(255, 157, 67, 0.25);
+      border-radius: var(--radius-sm);
+      animation: fadeIn 0.25s ease;
     }
 
-    .otp-section.visible { display: block; }
+    .otp-section.visible {
+      display: block;
+    }
 
     .otp-title {
       font-size: 14px;
-      font-weight: 600;
-      color: var(--warning);
+      font-weight: 700;
+      color: var(--orange);
       margin-bottom: 4px;
     }
 
     .otp-hint {
       font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.4;
     }
 
     .otp-input {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 20px;
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      letter-spacing: 0.3em;
+      padding: 12px;
+      font-size: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.35em;
       text-align: center;
-      color: var(--text);
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 8px;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 157, 67, 0.35);
+      border-radius: var(--radius-sm);
       outline: none;
+      transition: all var(--transition);
     }
 
     .otp-input:focus {
-      border-color: var(--warning);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 157, 67, 0.2);
     }
 
-    .nav-link {
-      display: block;
-      text-align: center;
-      margin-top: 20px;
-      font-size: 12px;
-      color: var(--text-muted);
+    .btn-otp {
+      width: 100%;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #FF9D43 0%, #D97706 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-top: 12px;
+      transition: opacity var(--transition);
+      box-shadow: 0 4px 12px rgba(255, 157, 67, 0.25);
     }
 
-    .nav-link a {
-      color: var(--accent);
-      text-decoration: none;
+    .btn-otp:hover {
+      opacity: 0.94;
     }
 
-    .nav-link a:hover { text-decoration: underline; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .btn-otp:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
+    /* Spinner */
     .spinner {
       display: inline-block;
-      width: 14px; height: 14px;
+      width: 14px;
+      height: 14px;
       border: 2px solid transparent;
       border-top-color: currentColor;
       border-radius: 50%;
@@ -313,58 +635,207 @@
       margin-right: 6px;
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Navigation Links */
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--purple);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .auth-container {
+        height: auto;
+        min-height: 100vh;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .brand-panel, .form-panel {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        padding: 32px 24px;
+      }
+      .brand-panel {
+        border-right: none;
+        border-bottom: 1.5px solid rgba(128, 84, 233, 0.20);
+        box-shadow: none;
+      }
+      .form-box {
+        box-shadow: none;
+        border: 1px solid rgba(117, 111, 160, 0.12);
+        max-width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="login-card">
-    <span class="demo-badge">Local Demo Only</span>
-    <div class="brand">
-      <div class="brand-icon">S</div>
-      <span class="brand-name">SentinelGuard</span>
-    </div>
-    <p class="subtitle">AI-Driven Bot & Credential-Stuffing Defense</p>
+  <div class="auth-container">
 
-    <!-- Login Form -->
-    <form id="loginForm" autocomplete="off">
-      <div class="form-group">
-        <label class="form-label" for="username">Username</label>
-        <input class="form-input" type="text" id="username" placeholder="demo-user" value="demo-user">
+    <!-- Left Brand & Product Story Panel -->
+    <div class="brand-panel">
+
+      <div class="brand-top">
+        <div class="brand-logo-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">SentinelGuard</span>
+          <div class="brand-sub">AI SECURITY PLATFORM</div>
+        </div>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="password">Password</label>
-        <input class="form-input" type="password" id="password" placeholder="••••••••">
+
+      <div class="brand-center">
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          ADAPTIVE THREAT DEFENSE
+        </div>
+
+        <h1 class="brand-heading">
+          Security that adapts<br>
+          to <span class="brand-heading-gradient">every interaction.</span>
+        </h1>
+
+        <p class="brand-desc">
+          SentinelGuard continuously evaluates behavioral dynamics to distinguish authentic human users from automated credential-stuffing bots in real time.
+        </p>
+
+        <!-- Feature Chips -->
+        <div class="feature-chips">
+          <div class="feature-chip">
+            <span class="chip-dot purple"></span>
+            ML Risk Scoring
+          </div>
+          <div class="feature-chip">
+            <span class="chip-dot mint"></span>
+            Adaptive Security Policy
+          </div>
+          <div class="feature-chip">
+            <span class="chip-dot orange"></span>
+            Step-Up Verification
+          </div>
+        </div>
+
+        <!-- Visual Process Flow Diagram -->
+        <div class="process-diagram">
+          <div class="process-node">
+            <div class="node-icon-circle telemetry">01</div>
+            <span class="node-title">Telemetry</span>
+          </div>
+          <span class="process-arrow">&rarr;</span>
+          <div class="process-node">
+            <div class="node-icon-circle inference">02</div>
+            <span class="node-title">ML Inference</span>
+          </div>
+          <span class="process-arrow">&rarr;</span>
+          <div class="process-node">
+            <div class="node-icon-circle policy">03</div>
+            <span class="node-title">Policy Gate</span>
+          </div>
+        </div>
       </div>
-      <button class="btn" type="submit" id="loginBtn">Sign In</button>
-    </form>
 
-    <!-- Session Identity -->
-    <div class="session-info" id="sessionInfo">
-      <span class="label">Session ID: </span>
-      <span id="sessionIdDisplay">Requesting from extension...</span>
-    </div>
-    <div class="session-warning" id="sessionWarning" style="display: none;">
-      ⚠ Extension not detected — using standalone session ID. Behavioral telemetry will not be linked.
-    </div>
-
-    <!-- Result Area -->
-    <div class="result-area" id="resultArea">
-      <div class="result-box" id="resultBox"></div>
-    </div>
-
-    <!-- OTP Verification Section -->
-    <div class="otp-section" id="otpSection">
-      <div class="otp-title">🔐 Step-Up Verification Required</div>
-      <div class="otp-hint">Enter the 6-digit code from the backend development console.</div>
-      <div class="form-group">
-        <input class="otp-input" type="text" id="otpInput" maxlength="6" placeholder="000000" autocomplete="off">
+      <div class="brand-footer">
+        <span>Protected by SentinelGuard</span>
+        <span>Local Demonstration</span>
       </div>
-      <button class="btn btn-otp" id="otpBtn" type="button">Verify OTP</button>
+
     </div>
 
-    <div class="nav-link">
-      <a href="/dashboard/">Security Dashboard</a> · <a href="/">Test Page</a>
+    <!-- Right Authentication Form Panel -->
+    <div class="form-panel">
+      <div class="form-box">
+
+        <div class="form-header">
+          <span class="demo-env-badge">Local Demo Environment</span>
+          <h2 class="form-title">Secure Authentication</h2>
+          <p class="form-sub">Enter credentials to test adaptive behavioral evaluation.</p>
+        </div>
+
+        <!-- Authentication Form -->
+        <form id="loginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input class="form-input" type="text" id="username" placeholder="demo-user" value="demo-user" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password (Never transmitted)</label>
+            <input class="form-input" type="password" id="password" placeholder="••••••••">
+          </div>
+
+          <button class="btn-sign-in" type="submit" id="loginBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+            </svg>
+            Sign In
+          </button>
+        </form>
+
+        <!-- Behavioral Session Diagnostic Panel -->
+        <div class="session-panel" id="sessionInfo">
+          <div class="session-panel-header">
+            <span class="session-panel-title">Behavioral Session</span>
+            <span class="ext-badge unavailable" id="extBadge">
+              <span class="badge-dot-small"></span>
+              <span id="extStatusText">Detecting…</span>
+            </span>
+          </div>
+          <div class="session-id-row">
+            <span id="sessionIdDisplay">Requesting from extension…</span>
+          </div>
+          <div class="session-warning" id="sessionWarning" style="display: none;">
+            ⚠ Extension not detected — using standalone session ID. Behavioral telemetry will not be linked.
+          </div>
+        </div>
+
+        <!-- Result Feedback Area -->
+        <div class="result-area" id="resultArea">
+          <div class="result-box" id="resultBox"></div>
+        </div>
+
+        <!-- OTP Step-Up Section -->
+        <div class="otp-section" id="otpSection">
+          <div class="otp-title">Step-Up Verification Required</div>
+          <div class="otp-hint">Enter the 6-digit code from the backend development console.</div>
+          <div class="form-group">
+            <input class="otp-input" type="text" id="otpInput" maxlength="6" placeholder="000000" autocomplete="off">
+          </div>
+          <button class="btn-otp" id="otpBtn" type="button">Verify OTP</button>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="nav-links">
+          <a href="/dashboard/">Security Dashboard &rarr;</a>
+          <span>&middot;</span>
+          <a href="/">&larr; Test Page</a>
+        </div>
+
+      </div>
     </div>
+
   </div>
 
   <script>
@@ -375,7 +846,7 @@
       const LOGIN_API = `${BACKEND_URL}/api/security/login/`;
       const VERIFY_OTP_API = `${BACKEND_URL}/api/security/verify-otp/`;
 
-      // DOM elements
+      // DOM Elements
       const loginForm = document.getElementById("loginForm");
       const loginBtn = document.getElementById("loginBtn");
       const usernameInput = document.getElementById("username");
@@ -386,11 +857,24 @@
       const otpSection = document.getElementById("otpSection");
       const otpInput = document.getElementById("otpInput");
       const otpBtn = document.getElementById("otpBtn");
+      const extBadge = document.getElementById("extBadge");
+      const extStatusText = document.getElementById("extStatusText");
 
       // State
       let sessionId = null;
       let currentChallengeId = null;
       let extensionDetected = false;
+
+      function updateExtensionBadge(active) {
+        if (!extBadge || !extStatusText) return;
+        if (active) {
+          extBadge.className = "ext-badge active";
+          extStatusText.textContent = "Extension Active";
+        } else {
+          extBadge.className = "ext-badge unavailable";
+          extStatusText.textContent = "Extension Unavailable";
+        }
+      }
 
       // ========================================
       // Session ID Bridge
@@ -406,7 +890,6 @@
         }
       }
 
-      // Listen for session ID response from extension content script
       window.addEventListener("message", (event) => {
         if (event.source !== window) return;
         if (!event.data || typeof event.data !== "object") return;
@@ -419,6 +902,7 @@
           extensionDetected = true;
           sessionIdDisplay.textContent = sessionId;
           sessionWarning.style.display = "none";
+          updateExtensionBadge(true);
           if (requestRetryInterval) {
             clearInterval(requestRetryInterval);
             requestRetryInterval = null;
@@ -426,11 +910,8 @@
         }
       });
 
-      // Request session ID immediately
       requestSessionId();
 
-      // Poll periodically (every 100ms) until extension responds or timeout is reached,
-      // handling the case where content.js (run_at: document_idle) injects after page script
       let requestRetryInterval = setInterval(() => {
         if (extensionDetected) {
           clearInterval(requestRetryInterval);
@@ -440,7 +921,6 @@
         }
       }, 100);
 
-      // Fallback: if extension doesn't respond in 1.5 seconds, generate standalone ID
       setTimeout(() => {
         if (requestRetryInterval) {
           clearInterval(requestRetryInterval);
@@ -450,6 +930,7 @@
           sessionId = "sess_" + crypto.randomUUID();
           sessionIdDisplay.textContent = sessionId;
           sessionWarning.style.display = "block";
+          updateExtensionBadge(false);
         }
       }, 1500);
 
@@ -495,7 +976,7 @@
 
         loginBtn.disabled = true;
         hideOTP();
-        showResult("analyzing", '<span class="spinner"></span>Analyzing behavioral signals...', null);
+        showResult("analyzing", '<span class="spinner"></span>Analyzing behavioral signals…', null);
 
         try {
           const response = await fetch(LOGIN_API, {
@@ -510,15 +991,15 @@
           const data = await response.json();
 
           if (response.status === 200 && data.action === "ALLOW") {
-            showResult("allowed", "✅ Login Allowed", "Behavioral analysis indicates legitimate activity.");
+            showResult("allowed", "✅ Authentication Approved", "Behavioral verification passed. Access granted.");
 
           } else if (response.status === 202 && data.action === "OTP") {
-            showResult("otp-required", "🔐 OTP Verification Required",
-              "Medium-risk behavior detected. Step-up authentication required.");
+            showResult("otp-required", "🔐 Step-Up Verification Required",
+              "Suspicious behavioral signals detected. Verify your identity to continue.");
             showOTP(data.challenge_id);
 
           } else if (response.status === 403 && data.action === "BLOCK") {
-            showResult("blocked", "🚫 Access Blocked",
+            showResult("blocked", "🚫 Access Denied",
               "High-risk behavioral pattern detected. Access denied.");
 
           } else {
@@ -552,7 +1033,7 @@
         }
 
         otpBtn.disabled = true;
-        showResult("analyzing", '<span class="spinner"></span>Verifying OTP...', null);
+        showResult("analyzing", '<span class="spinner"></span>Verifying OTP…', null);
 
         try {
           const response = await fetch(VERIFY_OTP_API, {
@@ -599,7 +1080,7 @@
         }
       });
 
-      // Allow Enter key in OTP input
+      // Enter key submission for OTP input
       otpInput.addEventListener("keypress", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
