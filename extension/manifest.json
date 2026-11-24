@@ -3,9 +3,21 @@
   "name": "SentinelGuard",
   "version": "0.1.0",
   "description": "AI-Driven Bot & Credential-Stuffing Defense System - Browser Extension",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "SentinelGuard Status"
+    "default_title": "SentinelGuard Status",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
   "background": {
     "service_worker": "background/service-worker.js"

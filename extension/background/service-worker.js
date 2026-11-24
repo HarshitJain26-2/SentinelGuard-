@@ -19,8 +19,54 @@ importScripts("../utils/mouse-features.js");
 
 console.log("[SentinelGuard] Service worker initialized.");
 
+/**
+ * Updates the extension toolbar action icon and badge based on protection state.
+ */
+function updateActionUI(isEnabled) {
+  if (typeof chrome === "undefined" || !chrome.action) {
+    return;
+  }
+
+  const state = isEnabled ? "on" : "off";
+  const iconPath = {
+    16: `icons/icon-${state}-16.png`,
+    32: `icons/icon-${state}-32.png`,
+    48: `icons/icon-${state}-48.png`,
+    128: `icons/icon-${state}-128.png`
+  };
+
+  try {
+    chrome.action.setIcon({ path: iconPath }, () => {
+      if (chrome.runtime.lastError) {
+        // Suppress transient error during worker init
+      }
+    });
+
+    if (chrome.action.setBadgeText) {
+      chrome.action.setBadgeText({ text: isEnabled ? "ON" : "OFF" });
+    }
+    if (chrome.action.setBadgeBackgroundColor) {
+      chrome.action.setBadgeBackgroundColor({
+        color: isEnabled ? "#16B979" : "#94A3B8"
+      });
+    }
+  } catch (err) {
+    // Suppress action call errors
+  }
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   console.log("[SentinelGuard] Extension installed successfully.");
+  updateActionUI(true);
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get(["protectionEnabled"], (result) => {
+      const isEnabled = result && "protectionEnabled" in result ? result.protectionEnabled !== false : true;
+      updateActionUI(isEnabled);
+    });
+  }
 });
 
 let isProtectionEnabled = true;
@@ -30,6 +76,7 @@ if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
     if (!chrome.runtime.lastError && result && "protectionEnabled" in result) {
       isProtectionEnabled = result.protectionEnabled !== false;
     }
+    updateActionUI(isProtectionEnabled);
     console.log("[SentinelGuard][DEBUG] Initial SW protection state:", isProtectionEnabled);
   });
 
@@ -38,6 +85,7 @@ if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
       const oldVal = changes.protectionEnabled.oldValue;
       const newVal = changes.protectionEnabled.newValue;
       isProtectionEnabled = newVal !== false;
+      updateActionUI(isProtectionEnabled);
       console.log(`[SentinelGuard][DEBUG] SW protection changed: ${oldVal} -> ${newVal}`);
     }
   });
