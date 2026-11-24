@@ -36,24 +36,51 @@ def generate_synthetic_data(
 
     # ========================================================
     # 1. Human Telemetry Generation (Class 0)
-    # Characterized by bell-shaped velocity profiles and natural sub-movement curvature.
+    # Modeled after real human motor control kinematics (Fitts' Law, bell-shaped velocity profiles,
+    # and targeted ballistic reaches sampled at 50ms intervals / 500ms flushes).
     # ========================================================
-    human_movement_count = rng.randint(18, 26, size=n_class)
-    human_distance = rng.normal(loc=175.0, scale=45.0, size=n_class).clip(50.0, 450.0)
-    human_duration = rng.normal(loc=680.0, scale=140.0, size=n_class).clip(350.0, 1200.0)
-    human_avg_vel = human_distance / human_duration
-    # Human peak velocity is naturally 1.5x - 2.5x the average velocity
-    human_max_vel = human_avg_vel * rng.uniform(1.4, 2.4, size=n_class) + rng.normal(0, 0.02, size=n_class)
-    human_max_vel = np.maximum(human_max_vel, human_avg_vel)
-    # Velocity variance reflecting continuous acceleration & deceleration phases
-    human_vel_var = rng.normal(loc=0.030, scale=0.012, size=n_class).clip(0.008, 0.090)
-    # Direction changes from sub-movement target corrections
-    human_dir_changes = rng.poisson(lam=3.8, size=n_class).clip(1, 9)
-    human_avg_dir_change = rng.normal(loc=0.38, scale=0.08, size=n_class).clip(0.15, 0.65)
-    # Smooth curves, efficiency typically 0.70 - 0.90, occasionally higher on straight flicks
-    human_path_eff = rng.normal(loc=0.80, scale=0.07, size=n_class).clip(0.55, 0.96)
-    human_straightness = human_path_eff * rng.uniform(0.95, 1.05, size=n_class)
-    human_straightness = human_straightness.clip(0.50, 0.98)
+    # Movement point counts sampled per batch (content.js flushes on 500ms idle or batch size 25)
+    human_movement_count = rng.choice(
+        [rng.randint(3, 8), rng.randint(8, 20), rng.randint(20, 38)],
+        p=[0.25, 0.50, 0.25],
+        size=n_class
+    )
+    # Duration: 80ms to 2400ms
+    human_duration = rng.lognormal(mean=6.3, sigma=0.6, size=n_class).clip(80.0, 2600.0)
+    # Average velocity: 0.08 to 3.5 px/ms
+    human_avg_vel = rng.lognormal(mean=-0.3, sigma=0.7, size=n_class).clip(0.08, 3.5)
+    human_distance = human_avg_vel * human_duration
+
+    # Human bell-curve velocity profile: peak velocity is 1.4x to 3.2x average velocity
+    vel_ratio = rng.uniform(1.4, 3.0, size=n_class)
+    human_max_vel = human_avg_vel * vel_ratio
+
+    # Velocity variance scales naturally with velocity range (Vmax - Vavg)
+    vel_spread = human_max_vel - human_avg_vel
+    human_vel_var = (vel_spread ** 1.8) * rng.uniform(0.12, 0.45, size=n_class) + rng.exponential(0.01, size=n_class)
+    human_vel_var = human_vel_var.clip(0.001, 8.5)
+
+    # Direction changes: short ballistic reaches to buttons frequently have 0 direction changes;
+    # longer exploratory strokes have 1-6 corrective adjustments
+    dir_change_prob_zero = np.where(human_movement_count < 10, 0.55, 0.15)
+    has_zero_dc = rng.rand(n_class) < dir_change_prob_zero
+    human_dir_changes = rng.poisson(lam=np.maximum(1.0, human_movement_count * 0.12), size=n_class).clip(1, 8)
+    human_dir_changes[has_zero_dc] = 0
+
+    # Average direction change: 0 if dc=0; otherwise smooth angular deflection (0.05 to 0.45 rad)
+    human_avg_dir_change = np.zeros(n_class)
+    active_dc = human_dir_changes > 0
+    human_avg_dir_change[active_dc] = rng.uniform(0.05, 0.45, size=np.sum(active_dc))
+    # Occasional sharp turn when rebounding or changing intent
+    sharp_turn_mask = active_dc & (rng.rand(n_class) < 0.10)
+    human_avg_dir_change[sharp_turn_mask] = rng.uniform(0.45, 1.2, size=np.sum(sharp_turn_mask))
+
+    # Path efficiency: 75% direct button reaches (0.88 - 0.998), 25% curved wanders (0.45 - 0.88)
+    is_direct_reach = rng.rand(n_class) < 0.75
+    human_path_eff = np.empty(n_class)
+    human_path_eff[is_direct_reach] = rng.uniform(0.88, 0.998, size=np.sum(is_direct_reach))
+    human_path_eff[~is_direct_reach] = rng.uniform(0.45, 0.88, size=np.sum(~is_direct_reach))
+    human_straightness = (human_path_eff * rng.uniform(0.95, 1.02, size=n_class)).clip(0.40, 1.0)
 
     human_df = pd.DataFrame({
         "movement_count": human_movement_count,
@@ -71,81 +98,69 @@ def generate_synthetic_data(
 
     # ========================================================
     # 2. Bot Telemetry Generation (Class 1)
-    # Mixture of:
-    #   - Linear/scripted bots (65%): high path efficiency (~0.98), low velocity variance
-    #   - Jitter/evasion bots (35%): noisy erratic direction changes, artificial variance
-    # Both types include noise and overlap with edge human behaviors.
+    # Distinct non-human automated patterns:
+    #   - 2A: Linear scripts (45%): constant speed, pe > 0.995, vel_var ~ 0, max_vel == avg_vel
+    #   - 2B: Synthetic jitter / random walk (35%): high direction changes, pe < 0.55, avg_dc > 0.7 rad
+    #   - 2C: Borderline / evasion scripts (20%): mechanical velocity with slight curvature (OTP tier)
     # ========================================================
-    n_linear = int(n_class * 0.65)
-    n_jitter = n_class - n_linear
+    n_linear = int(n_class * 0.45)
+    n_jitter = int(n_class * 0.35)
+    n_border = n_class - n_linear - n_jitter
 
-    # 2A: Linear / Scripted Bots
-    linear_movement_count = rng.randint(20, 26, size=n_linear)
-    linear_distance = rng.normal(loc=170.0, scale=40.0, size=n_linear).clip(60.0, 400.0)
-    # Often faster duration than human, but overlaps
-    linear_duration = rng.normal(loc=420.0, scale=120.0, size=n_linear).clip(150.0, 850.0)
-    linear_avg_vel = linear_distance / linear_duration
-    # Constant speed scripts have maximum velocity very close to average velocity
-    linear_max_vel = linear_avg_vel * rng.uniform(1.02, 1.25, size=n_linear)
-    # Very small velocity variance
-    linear_vel_var = rng.normal(loc=0.003, scale=0.002, size=n_linear).clip(0.0002, 0.012)
-    # Zero or few direction changes
-    linear_dir_changes = rng.choice([0, 1, 2], p=[0.55, 0.35, 0.10], size=n_linear)
-    linear_avg_dir_change = rng.uniform(0.01, 0.18, size=n_linear)
-    # Unnaturally high straightness and path efficiency
-    linear_path_eff = rng.normal(loc=0.965, scale=0.025, size=n_linear).clip(0.89, 0.999)
-    linear_straightness = rng.normal(loc=0.975, scale=0.020, size=n_linear).clip(0.91, 0.999)
+    # 2A: Linear Scripts
+    linear_movement_count = rng.randint(4, 30, size=n_linear)
+    linear_duration = rng.uniform(80.0, 800.0, size=n_linear)
+    linear_avg_vel = rng.uniform(0.5, 4.0, size=n_linear)
+    linear_distance = linear_avg_vel * linear_duration
+    # Hallmark: max velocity almost identical to average velocity (no acceleration profile)
+    linear_max_vel = linear_avg_vel * rng.uniform(1.000, 1.040, size=n_linear)
+    # Hallmark: near-zero velocity variance
+    linear_vel_var = rng.uniform(0.000001, 0.0008, size=n_linear)
+    # Hallmark: perfectly straight (0 direction changes or 1 right-angle corner)
+    linear_dir_changes = rng.choice([0, 1], p=[0.90, 0.10], size=n_linear)
+    linear_avg_dir_change = np.where(linear_dir_changes == 0, 0.0, rng.uniform(1.2, 1.57, size=n_linear))
+    linear_path_eff = rng.uniform(0.995, 1.000, size=n_linear)
+    linear_straightness = rng.uniform(0.995, 1.000, size=n_linear)
 
-    # 2B: Jitter / Artificial Random Walk Bots
-    jitter_movement_count = rng.randint(20, 26, size=n_jitter)
-    jitter_distance = rng.normal(loc=180.0, scale=45.0, size=n_jitter).clip(70.0, 400.0)
-    jitter_duration = rng.normal(loc=580.0, scale=120.0, size=n_jitter).clip(250.0, 950.0)
+    # 2B: Jitter / Synthetic Random-Walk Bots
+    jitter_movement_count = rng.randint(15, 45, size=n_jitter)
+    jitter_duration = rng.uniform(300.0, 1500.0, size=n_jitter)
+    jitter_distance = rng.uniform(100.0, 800.0, size=n_jitter)
     jitter_avg_vel = jitter_distance / jitter_duration
-    jitter_max_vel = jitter_avg_vel * rng.uniform(2.0, 3.2, size=n_jitter)
-    jitter_vel_var = rng.normal(loc=0.045, scale=0.018, size=n_jitter).clip(0.015, 0.120)
-    jitter_dir_changes = rng.poisson(lam=6.5, size=n_jitter).clip(3, 12)
-    jitter_avg_dir_change = rng.normal(loc=0.52, scale=0.12, size=n_jitter).clip(0.25, 0.95)
-    jitter_path_eff = rng.normal(loc=0.68, scale=0.10, size=n_jitter).clip(0.40, 0.88)
-    jitter_straightness = rng.normal(loc=0.72, scale=0.10, size=n_jitter).clip(0.42, 0.90)
+    jitter_max_vel = jitter_avg_vel * rng.uniform(2.8, 6.0, size=n_jitter)
+    # Hallmark: unnaturally high erratic variance without smooth curve
+    jitter_vel_var = rng.uniform(1.5, 9.0, size=n_jitter)
+    # Hallmark: excessive direction changes (rapid jagged oscillations)
+    jitter_dir_changes = rng.randint(8, 25, size=n_jitter)
+    jitter_avg_dir_change = rng.uniform(0.70, 2.20, size=n_jitter)
+    jitter_path_eff = rng.uniform(0.15, 0.55, size=n_jitter)
+    jitter_straightness = rng.uniform(0.18, 0.58, size=n_jitter)
 
-    # 2C: Realistic Cross-over Noise (Mimicry & Edge Cases)
-    # A small fraction (~7%) of bots generate trajectory features that intentionally mimic human motor variance
-    n_mimic = int(n_class * 0.08)
-    mimic_indices = rng.choice(n_class, size=n_mimic, replace=False)
-    
-    bot_movement_count = np.concatenate([linear_movement_count, jitter_movement_count])
-    bot_distance = np.concatenate([linear_distance, jitter_distance])
-    bot_duration = np.concatenate([linear_duration, jitter_duration])
-    bot_avg_vel = np.concatenate([linear_avg_vel, jitter_avg_vel])
-    bot_max_vel = np.concatenate([linear_max_vel, jitter_max_vel])
-    bot_vel_var = np.concatenate([linear_vel_var, jitter_vel_var])
-    bot_dir_changes = np.concatenate([linear_dir_changes, jitter_dir_changes])
-    bot_avg_dir_change = np.concatenate([linear_avg_dir_change, jitter_avg_dir_change])
-    bot_path_eff = np.concatenate([linear_path_eff, jitter_path_eff])
-    bot_straightness = np.concatenate([linear_straightness, jitter_straightness])
-
-    # Inject human-like values for mimic bots to create genuine non-trivial overlap
-    for idx in mimic_indices:
-        bot_vel_var[idx] = rng.normal(0.028, 0.008)
-        bot_avg_dir_change[idx] = rng.normal(0.36, 0.06)
-        bot_path_eff[idx] = rng.normal(0.82, 0.05)
-        bot_straightness[idx] = rng.normal(0.85, 0.05)
-        bot_dir_changes[idx] = rng.randint(3, 6)
+    # 2C: Borderline / Evasion Bots (Targeting OTP 0.30 - 0.70 tier)
+    border_movement_count = rng.randint(6, 25, size=n_border)
+    border_duration = rng.uniform(200.0, 900.0, size=n_border)
+    border_avg_vel = rng.uniform(0.3, 2.0, size=n_border)
+    border_distance = border_avg_vel * border_duration
+    border_max_vel = border_avg_vel * rng.uniform(1.10, 1.35, size=n_border)
+    border_vel_var = rng.uniform(0.001, 0.010, size=n_border)
+    border_dir_changes = rng.choice([1, 2], size=n_border)
+    border_avg_dir_change = rng.uniform(0.10, 0.25, size=n_border)
+    border_path_eff = rng.uniform(0.93, 0.98, size=n_border)
+    border_straightness = rng.uniform(0.94, 0.99, size=n_border)
 
     bot_df = pd.DataFrame({
-        "movement_count": bot_movement_count,
-        "total_distance": np.round(bot_distance, 2),
-        "movement_duration": np.round(bot_duration, 1),
-        "average_velocity": np.round(bot_avg_vel, 4),
-        "maximum_velocity": np.round(bot_max_vel, 4),
-        "velocity_variance": np.round(bot_vel_var, 4),
-        "direction_change_count": bot_dir_changes,
-        "average_direction_change": np.round(bot_avg_dir_change, 4),
-        "path_efficiency": np.round(bot_path_eff, 4),
-        "straightness_ratio": np.round(bot_straightness, 4),
+        "movement_count": np.concatenate([linear_movement_count, jitter_movement_count, border_movement_count]),
+        "total_distance": np.round(np.concatenate([linear_distance, jitter_distance, border_distance]), 2),
+        "movement_duration": np.round(np.concatenate([linear_duration, jitter_duration, border_duration]), 1),
+        "average_velocity": np.round(np.concatenate([linear_avg_vel, jitter_avg_vel, border_avg_vel]), 4),
+        "maximum_velocity": np.round(np.concatenate([linear_max_vel, jitter_max_vel, border_max_vel]), 4),
+        "velocity_variance": np.round(np.concatenate([linear_vel_var, jitter_vel_var, border_vel_var]), 4),
+        "direction_change_count": np.concatenate([linear_dir_changes, jitter_dir_changes, border_dir_changes]),
+        "average_direction_change": np.round(np.concatenate([linear_avg_dir_change, jitter_avg_dir_change, border_avg_dir_change]), 4),
+        "path_efficiency": np.round(np.concatenate([linear_path_eff, jitter_path_eff, border_path_eff]), 4),
+        "straightness_ratio": np.round(np.concatenate([linear_straightness, jitter_straightness, border_straightness]), 4),
         "label": 1
     })
-
 
     # Combine and shuffle
     df = pd.concat([human_df, bot_df], ignore_index=True)

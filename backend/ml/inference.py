@@ -88,26 +88,32 @@ def extract_reasons(feature_vector: List[float], risk_score: float) -> Dict[str,
     reasons = {}
     f_dict = dict(zip(FEATURE_NAMES, feature_vector))
 
-    # Identify anomalous or indicative signals
-    if f_dict.get("path_efficiency", 0) > 0.94:
-        reasons["path_efficiency"] = "Extremely high path straightness (characteristic of linear scripting)"
-    elif f_dict.get("path_efficiency", 1) < 0.60:
-        reasons["path_efficiency"] = "Unusually low path efficiency with erratic wander"
+    # Identify anomalous or indicative signals when risk is elevated
+    if risk_score >= 0.30:
+        if f_dict.get("path_efficiency", 0) > 0.992 and f_dict.get("velocity_variance", 1) < 0.002:
+            reasons["path_efficiency"] = "Extremely high path straightness with constant velocity (linear scripting)"
+        elif f_dict.get("path_efficiency", 1) < 0.55:
+            reasons["path_efficiency"] = "Unusually low path efficiency with erratic wander"
 
-    if f_dict.get("velocity_variance", 0) < 0.008:
-        reasons["velocity_variance"] = "Unnaturally constant cursor velocity"
-    elif f_dict.get("velocity_variance", 0) > 0.08:
-        reasons["velocity_variance"] = "High erratic velocity variance"
+        if f_dict.get("velocity_variance", 0) < 0.001:
+            reasons["velocity_variance"] = "Unnaturally constant cursor velocity"
+        elif f_dict.get("velocity_variance", 0) > 1.5:
+            reasons["velocity_variance"] = "High erratic velocity variance (synthetic jitter)"
 
-    if f_dict.get("direction_change_count", 0) <= 1:
-        reasons["direction_changes"] = "Negligible direction adjustments during trajectory"
-    elif f_dict.get("direction_change_count", 0) >= 9:
-        reasons["direction_changes"] = "High frequency of abrupt direction changes"
+        if f_dict.get("direction_change_count", 0) >= 8 and f_dict.get("average_direction_change", 0) > 0.70:
+            reasons["direction_changes"] = "High frequency of abrupt angular oscillations (synthetic jitter)"
+        elif f_dict.get("direction_change_count", 0) == 0 and f_dict.get("average_velocity", 0) > 4.0:
+            reasons["direction_changes"] = "Instantaneous robotic movement without direction adjustments"
 
-    if f_dict.get("average_direction_change", 0) < 0.15:
-        reasons["direction_angle"] = "Near-zero angular deflection across trajectory"
+        if f_dict.get("average_direction_change", 0) < 0.005 and f_dict.get("direction_change_count", 0) == 0:
+            reasons["direction_angle"] = "Zero angular deflection across trajectory"
 
     if not reasons:
-        reasons["behavioral_profile"] = "Nominal human kinematic baseline" if risk_score < 0.5 else "Anomalous multi-feature kinematic pattern"
+        if risk_score < 0.30:
+            reasons["behavioral_profile"] = "Nominal human kinematic baseline"
+        elif risk_score < 0.70:
+            reasons["behavioral_profile"] = "Ambiguous kinematic pattern requiring verification"
+        else:
+            reasons["behavioral_profile"] = "High-confidence automated bot pattern"
 
     return reasons

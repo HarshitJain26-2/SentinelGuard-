@@ -1,26 +1,26 @@
 {
-  "accuracy": 0.9,
-  "precision": 0.9307692307692308,
-  "recall": 0.8642857142857143,
-  "f1_score": 0.8962962962962963,
-  "roc_auc": 0.9555357142857144,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "roc_auc": 1.0,
   "confusion_matrix": {
-    "true_negative": 131,
-    "false_positive": 9,
-    "false_negative": 19,
-    "true_positive": 121
+    "true_negative": 140,
+    "false_positive": 0,
+    "false_negative": 0,
+    "true_positive": 140
   },
   "feature_importances": {
-    "average_direction_change": 0.275,
-    "velocity_variance": 0.238,
-    "movement_duration": 0.1297,
-    "path_efficiency": 0.0901,
-    "straightness_ratio": 0.0852,
-    "maximum_velocity": 0.0668,
-    "direction_change_count": 0.0606,
-    "movement_count": 0.0248,
-    "average_velocity": 0.0236,
-    "total_distance": 0.0062
+    "velocity_variance": 0.3753,
+    "direction_change_count": 0.1715,
+    "straightness_ratio": 0.1674,
+    "path_efficiency": 0.1312,
+    "average_direction_change": 0.0831,
+    "movement_count": 0.0291,
+    "average_velocity": 0.0234,
+    "maximum_velocity": 0.01,
+    "movement_duration": 0.006,
+    "total_distance": 0.0029
   },
   "feature_names": [
     "movement_count",

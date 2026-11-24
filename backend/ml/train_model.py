@@ -59,6 +59,8 @@ def train_and_evaluate(
     if data_path and Path(data_path).exists():
         print(f"[Dataset] Loading existing dataset from: {data_path}")
         df = pd.read_csv(data_path)
+    elif not save_model:
+        df = generate_synthetic_data(n_samples=n_samples, random_state=random_state)
     else:
         print(f"[Dataset] Generating synthetic telemetry dataset (n={n_samples}, seed={random_state})...")
         save_synthetic_dataset(DATASET_FILE_PATH, n_samples=n_samples, random_state=random_state)
