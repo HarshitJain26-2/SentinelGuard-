@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelGuard Bot Simulator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #0b1220;
+      color: #e5e7eb;
+    }
+
+    body {
+      box-sizing: border-box;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .card {
+      padding: 28px;
+      border: 1px solid #263449;
+      border-radius: 16px;
+      background: #111b2b;
+      box-shadow: 0 20px 60px #0004;
+    }
+
+    .eyebrow {
+      color: #38d9a9;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    p {
+      color: #aab8ca;
+      line-height: 1.6;
+    }
+
+    .status {
+      margin: 24px 0;
+      padding: 14px 16px;
+      border: 1px solid #263449;
+      border-radius: 10px;
+      color: #cbd5e1;
+    }
+
+    .status.error,
+    .result.block {
+      border-color: #963f50;
+      color: #ff9aab;
+    }
+
+    .status.success,
+    .result.allow {
+      border-color: #287a61;
+      color: #73e5bd;
+    }
+
+    .result.otp {
+      border-color: #a88132;
+      color: #ffd479;
+    }
+
+    .risk-meter {
+      margin: 20px 0;
+    }
+
+    .risk-meter-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .risk-track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #263449;
+    }
+
+    .risk-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      transition: width 250ms ease;
+    }
+
+    .risk-fill.low {
+      background: #38d9a9;
+    }
+
+    .risk-fill.medium {
+      background: #ffd479;
+    }
+
+    .risk-fill.high {
+      background: #ff7185;
+    }
+
+    .risk-legend {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #16b979;
+      color: #07150f;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #475569;
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .note {
+      margin-top: 20px;
+      padding-left: 14px;
+      border-left: 3px solid #718096;
+      font-size: 0.9rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    a {
+      color: #63d8b0;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">Local demonstration only</div>
+    <h1>Bot Behavior Simulator</h1>
+    <p>
+      Generate one bounded, synthetic mouse-movement sequence and submit one
+      SentinelGuard demo login decision. No real credentials or password lists
+      are used.
+    </p>
+
+    <div class="status" id="status" role="status" aria-live="polite">
+      Checking local backend and extension...
+    </div>
+    <button id="runButton" type="button" disabled>Run one bot-style attempt</button>
+    <div class="status result" id="result" role="status" aria-live="polite" hidden></div>
+    <section class="risk-meter" id="riskMeter" aria-label="Behavioral risk score" hidden>
+      <div class="risk-meter-header">
+        <span id="riskLevel">Risk level</span>
+        <span id="riskPercent">0%</span>
+      </div>
+      <div class="risk-track" id="riskTrack" role="meter" aria-label="Behavioral risk score" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+        <div class="risk-fill" id="riskFill"></div>
+      </div>
+      <p class="risk-legend">Low: below 30% | Medium: 30-69% | High: 70% and above</p>
+    </section>
+
+    <p class="note">
+      This tests behavioral risk scoring, not password authentication. The demo
+      sends only the simulator label and session ID to the login API. The model
+      determines whether the result is BLOCK, OTP, or ALLOW; it is not forced.
+      Keep this page on localhost and enable SentinelGuard protection.
+    </p>
+
+    <nav aria-label="Demo navigation">
+      <a href="/login.html">Human login demo</a>
+      <a href="/dashboard/">Security dashboard</a>
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const BACKEND_URL = "http://127.0.0.1:8000";
+      const HEALTH_URL = `${BACKEND_URL}/api/health/`;
+      const LOGIN_URL = `${BACKEND_URL}/api/security/login/`;
+      const statusElement = document.getElementById("status");
+      const resultElement = document.getElementById("result");
+      const riskMeter = document.getElementById("riskMeter");
+      const riskLevel = document.getElementById("riskLevel");
+      const riskPercent = document.getElementById("riskPercent");
+      const riskTrack = document.getElementById("riskTrack");
+      const riskFill = document.getElementById("riskFill");
+      const runButton = document.getElementById("runButton");
+      const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+      let sessionId = null;
+      let backendReady = false;
+      let attemptStarted = false;
+
+      function updateButton() {
+        runButton.disabled = !isLocalHost || !sessionId || !backendReady || attemptStarted;
+      }
+
+      function showStatus(message, state) {
+        statusElement.textContent = message;
+        statusElement.className = `status${state ? ` ${state}` : ""}`;
+      }
+
+      function renderRiskMeter(score) {
+        if (!Number.isFinite(score)) {
+          riskMeter.hidden = true;
+          return;
+        }
+
+        const boundedScore = Math.max(0, Math.min(1, score));
+        const level = score < 0.30 ? "Low" : score < 0.70 ? "Medium" : "High";
+        riskLevel.textContent = `${level} risk`;
+        riskPercent.textContent = `${(boundedScore * 100).toFixed(1)}%`;
+        riskFill.className = `risk-fill ${level.toLowerCase()}`;
+        riskFill.style.width = `${boundedScore * 100}%`;
+        riskTrack.setAttribute("aria-valuenow", boundedScore.toFixed(2));
+        riskTrack.setAttribute("aria-valuetext", `${level} risk, ${riskPercent.textContent}`);
+        riskMeter.hidden = false;
+      }
+
+      function sleep(milliseconds) {
+        return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+      }
+
+      function requestSessionId() {
+        window.postMessage(
+          { type: "SentinelGuard:RequestSessionId" },
+          window.location.origin
+        );
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window || event.origin !== window.location.origin) return;
+        if (
+          event.data &&
+          event.data.type === "SentinelGuard:SessionId" &&
+          typeof event.data.sessionId === "string" &&
+          event.data.sessionId.trim()
+        ) {
+          sessionId = event.data.sessionId.trim();
+          showStatus("Extension session connected. Checking backend...");
+          updateButton();
+        }
+      });
+
+      async function checkBackend() {
+        try {
+          const response = await fetch(HEALTH_URL, { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`Backend returned HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          if (data.status !== "ok") {
+            throw new Error("Backend health check did not succeed.");
+          }
+          backendReady = true;
+          showStatus(
+            sessionId
+              ? "Backend and extension are ready. Protection must be ON."
+              : "Backend is ready. Waiting for the SentinelGuard extension..."
+          );
+        } catch (error) {
+          backendReady = false;
+          const detail = error instanceof Error ? ` ${error.message}` : "";
+          showStatus(`Backend unavailable.${detail} Start Django, then reload this page.`, "error");
+        }
+        updateButton();
+      }
+
+      function createBotMovement() {
+        let seed = 7;
+        const random = () => {
+          seed = (seed * 48271) % 2147483647;
+          return seed / 2147483647;
+        };
+        const points = [];
+        let x = 500;
+        let y = 350;
+        let angle = random() * 6.28;
+        const stepLengths = [12, 18, 24, 90, 35, 110, 15, 70];
+
+        for (let index = 0; index < 24; index++) {
+          if (index > 0) {
+            angle += (random() * 2 - 1) * 2.5;
+            const length = stepLengths[Math.floor(random() * stepLengths.length)];
+            x += Math.cos(angle) * length;
+            y += Math.sin(angle) * length;
+
+            if (x < 40 || x > 980) {
+              angle = Math.PI - angle;
+              x = Math.max(40, Math.min(980, x));
+            }
+            if (y < 40 || y > 680) {
+              angle = -angle;
+              y = Math.max(40, Math.min(680, y));
+            }
+          }
+          points.push({ x, y });
+        }
+        return points;
+      }
+
+      async function runAttempt() {
+        if (!isLocalHost || !sessionId || !backendReady || attemptStarted) return;
+        attemptStarted = true;
+        updateButton();
+        resultElement.hidden = true;
+        riskMeter.hidden = true;
+        showStatus("Preparing a single synthetic movement sequence...");
+
+        try {
+          // Let any pointer movement used to click the button flush separately.
+          await sleep(600);
+
+          const points = createBotMovement();
+          for (const point of points) {
+            window.dispatchEvent(new MouseEvent("mousemove", {
+              bubbles: true,
+              clientX: point.x,
+              clientY: point.y
+            }));
+            await sleep(60);
+          }
+
+          showStatus("Waiting for the local backend to score the movement...");
+          await sleep(1000);
+
+          const response = await fetch(LOGIN_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              session_id: sessionId,
+              username: "bot-simulator"
+            })
+          });
+          const data = await response.json();
+          const action = data.action;
+          const score = Number(data.risk_score);
+          const outcomes = {
+            BLOCK: "Blocked by the behavioral risk policy.",
+            OTP: "Step-up OTP challenge required.",
+            ALLOW: "Allowed by the current model."
+          };
+          if (!outcomes[action] || ![200, 202, 403].includes(response.status)) {
+            throw new Error(data.error || `Login API returned HTTP ${response.status}.`);
+          }
+
+          renderRiskMeter(score);
+          resultElement.className = `status result ${
+            action === "BLOCK" ? "block" : action === "OTP" ? "otp" : "allow"
+          }`;
+          resultElement.textContent = `${outcomes[action]} ${
+            Number.isFinite(score) ? `Risk score: ${score.toFixed(4)}.` : ""
+          }`;
+          resultElement.hidden = false;
+          showStatus("One local demo login decision completed.", "success");
+        } catch (error) {
+          showStatus(
+            "The attempt could not be completed. Reload the page before trying again.",
+            "error"
+          );
+          resultElement.className = "status result block";
+          resultElement.textContent = error instanceof Error ? error.message : "Request failed.";
+          resultElement.hidden = false;
+        }
+      }
+
+      if (!isLocalHost) {
+        showStatus("This simulator is restricted to localhost.", "error");
+      } else {
+        runButton.addEventListener("click", runAttempt);
+        requestSessionId();
+        const sessionRetry = window.setInterval(() => {
+          if (sessionId) {
+            window.clearInterval(sessionRetry);
+          } else {
+            requestSessionId();
+          }
+        }, 150);
+        window.setTimeout(() => window.clearInterval(sessionRetry), 5000);
+        checkBackend();
+      }
+    })();
+  </script>
+</body>
+</html>

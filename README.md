@@ -114,6 +114,14 @@ Member 1 has delivered the first behavioral signal collection layer (`extension/
 
 ---
 
+## Local Bot Behavior Simulator
+
+The local demo includes `test-page/bot-simulator.html`, which dispatches one bounded synthetic mouse-movement sequence through the extension's existing telemetry path, then submits at most one login decision labeled `bot-simulator`. It is restricted to `localhost` / `127.0.0.1` and sends no passwords or real credentials. The model determines whether the attempt is allowed, challenged with OTP, or blocked; the simulator does not force a result.
+
+Start the app with `.\start.ps1`, load the unpacked extension in Chrome, enable protection, then open `http://localhost:3000/bot-simulator.html`. Compare the result with a manual attempt from `http://localhost:3000/login.html`.
+
+---
+
 ## Repository Structure
 
 ```
